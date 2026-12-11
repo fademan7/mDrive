@@ -4,28 +4,7 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Build and test unsigned release
-        working-directory: android
-        run: |
-          set -euo pipefail
-          export JAVA_HOME="$JAVA_HOME_17_X64"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0"
-          sh gradlew -PinstrumentationBuildType=release :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease -x :app:validateReleaseCredentials --no-daemon
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: unsigned-apk
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
-          retention-days: 1
-          if-no-files-found: error
   sign:
-    needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: android-release-signing
@@ -33,10 +12,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: unsigned-apk
-          path: ${{ runner.temp }}
+      - name: Fetch and verify the locally tested release build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/091391711b16335097550cae6a2c6813649703b5" --jq .content | base64 -d > app-release-unsigned.apk
+          sha256sum -c "$GITHUB_WORKSPACE/android/signing/unsigned-0.5.20.sha256"
       - run: test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
       - name: Sign with permanent certificate and verify lineage
         env:

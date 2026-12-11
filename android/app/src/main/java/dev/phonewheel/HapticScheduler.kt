@@ -30,12 +30,14 @@ class HapticScheduler(context: Context) {
 
     private fun play(type: Int, level: Int) {
         val amplitude = intArrayOf(64, 120, 255)[level - 1]
-        val effect = if (type == 8)
+        val effect = if (type == 8) {
             // Duty cycle remains distinguishable on devices that quantize or
             // ignore amplitude. Renewals extend the lease without restarting.
-            VibrationEffect.createWaveform(longArrayOf(0, intArrayOf(15, 28, 70)[level - 1].toLong(),
-                intArrayOf(65, 52, 10)[level - 1].toLong()), intArrayOf(0, amplitude, 0), 0)
-        else if (type == 1)
+            val onMs = when (level) { 1 -> 18L; 2 -> 33L; else -> 74L }
+            val gameAmplitude = when (level) { 1 -> 76; 2 -> 142; else -> 255 }
+            VibrationEffect.createWaveform(longArrayOf(0, onMs, 80L - onMs),
+                intArrayOf(0, gameAmplitude, 0), 0)
+        } else if (type == 1)
             VibrationEffect.createWaveform(longArrayOf(0, 20, 60, 20), intArrayOf(0, amplitude, 0, amplitude), -1)
         else VibrationEffect.createOneShot(60, amplitude)
         vibrator.vibrate(effect)

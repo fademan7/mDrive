@@ -4,13 +4,21 @@ Turn your Android phone into a wireless controller for Windows racing games. Rot
 
 **Wendy F1 Engineer** adds English voice questions, telemetry-based race updates, and driving guidance for **F1 25 / 2026 Season Pack**. Wendy is optional: the controller works without it.
 
-**Current version: Android 0.5.18 / Windows 0.5.17 Preview** · Windows x64 + Android 13 or later · Wi-Fi only · **GPL-3.0-only**
+**Current version: Android 0.5.20 / Windows 0.5.19 Preview** · Windows x64 + Android 13 or later · Wi-Fi only · **GPL-3.0-only**
 
-[Download](https://github.com/fademan7/mDrive/releases/tag/v0.5.18) · [한국어 안내](README.ko.md) · [Release notes](docs/RELEASE_0518.md) · [License](LICENSE)
+[Download](https://github.com/fademan7/mDrive/releases/tag/v0.5.20) · [한국어 안내](README.ko.md) · [Release notes](https://github.com/fademan7/mDrive/releases/tag/v0.5.20) · [License](LICENSE)
 
 ## Features
 
-- Linear motion steering: **90° phone rotation reaches full Xbox Left Stick X** (Android 0.5.18).
+### Choose a receiver mode
+
+At receiver startup, choose **Xbox controller** for gamepad controls and rumble, or **Wheel** for independent vJoy axes. Install the [signed Windows 10/11 vJoy driver](https://github.com/BrunnerInnovation/vJoy/releases/tag/v2.2.2.0) in its default location for Wheel mode. Open **Configure vJoy**, select device 1, enable X/Y/Z/Rx/Ry and at least 16 buttons, then apply. On a PC that already uses vJoy, check the device configuration before changing it.
+
+Scan the QR using **Menu → Scan QR** (0.5.18 uses **mDrive → QR connection**). In the game's custom controls, bind X to steering, Y to throttle, Z to brake and Rx/Ry to look. Pause and reopen the receiver to choose a different output, then scan the new QR. Wheel mode accepts the existing Android 0.5.18 app. This preview has been checked against a real Windows vJoy device, including simultaneous pedals and release on packet timeout. F1 wheel classification and high-speed handling still need in-game comparison. Vibration is available in Xbox mode.
+
+### Controller and race engineer
+
+- Linear motion steering with full steering input at **180° in either direction**.
 - Full-height left brake and right throttle surfaces with independent multitouch input.
 - D-pad, ABXY, LB/RB, Back/Start, and a right analog stick for camera control.
 - Adjustable button positions and sizes, steering response, and pedal settings.
@@ -19,18 +27,17 @@ Turn your Android phone into a wireless controller for Windows racing games. Rot
 - English race assistance with offline PC speech recognition and text-to-speech.
 - Independent PC/Android microphone and voice-output selection, Wendy volume, and available PC voice selection.
 
-mDrive appears as a **virtual Xbox 360 gamepad**, not a dedicated force-feedback racing wheel. Gamepad support, steering assistance, and vibration behavior depend on the game.
+Xbox mode presents a virtual Xbox 360 gamepad. Wheel mode exposes independent vJoy axes for games with custom input bindings.
 
 ## Download and install
 
-Use the release's recommended PC receiver and Android app versions. The Android-only 0.5.18 steering update is compatible with the existing 0.5.17 receiver; it does not change the protocol or require a receiver restart.
+Install Android 0.5.20 and Windows 0.5.19. If you already use the 0.5.19 receiver, update just the phone.
 
 | Download | Contents |
 |---|---|
-| [Windows x64 installer](https://github.com/fademan7/mDrive/releases/download/v0.5.17/mDrive-0.5.17-Setup-x64.exe) | Receiver, offline English Vosk model, and official ViGEmBus prerequisite installer |
-| [Android 0.5.18 APK](https://github.com/fademan7/mDrive/releases/download/v0.5.18/mDrive-0.5.18.apk) | Non-debuggable mDrive app, signed with the permanent release key |
-| [APK SHA-256 checksum](https://github.com/fademan7/mDrive/releases/download/v0.5.18/SHA256SUMS.txt) | Integrity check for Android 0.5.18 |
-| [Windows SHA-256 checksum](https://github.com/fademan7/mDrive/releases/download/v0.5.17/SHA256SUMS.txt) | Use the Windows installer entry in the 0.5.17 checksum file |
+| [Windows x64 installer](https://github.com/fademan7/mDrive/releases/download/v0.5.20/mDrive-0.5.19-Setup-x64.exe) | Receiver, offline English Vosk model, and official ViGEmBus prerequisite installer |
+| [Android 0.5.20 APK](https://github.com/fademan7/mDrive/releases/download/v0.5.20/mDrive-0.5.20.apk) | Non-debuggable mDrive app, signed with the permanent release key |
+| [SHA-256 checksums](https://github.com/fademan7/mDrive/releases/download/v0.5.20/SHA256SUMS.txt) | Integrity checks for both downloads |
 
 1. Exit the game and close any running mDrive receiver before installing the Windows package. Administrator approval may be required. Follow any driver restart request.
 2. Install the APK on your phone. An update must use the same signing key or a valid signing-key rotation proof; if Android reports a signature mismatch, do not erase the app's data just to retry.
@@ -54,9 +61,9 @@ Official APKs include Android's proof of signing-key rotation from the previousl
 1. Run **one** PC receiver. The installed app opens a QR window; source builds also provide `START_RECEIVER.cmd` and `START_WIFI.cmd`.
 2. Connect the phone and PC to the same local network. Guest Wi-Fi, AP isolation, or VPN routing can prevent pairing.
 3. If Windows Firewall asks, allow the receiver on your trusted **private network**. Do not disable the firewall or expose these ports to the internet.
-4. On the phone, open **mDrive → QR connection** and scan the PC's QR. Grant camera/local-network permissions if requested.
+4. On the phone, open **Menu → Scan QR** and scan the PC's QR. Grant camera/local-network permissions if requested.
 5. Hold the phone in a landscape driving position with its long edge level. Release the pedals and let automatic centering finish. Wait for **Driving active** before driving.
-6. Start the game, select the Xbox controller, and verify steering, brake, and throttle in its calibration screen.
+6. Select the device for your receiver mode in the game and verify steering and both pedals in calibration.
 
 Restarting the receiver creates a new session: **scan the new QR**. If the PC's network address changes, restart the receiver and pair again. Keep QR codes and pairing keys private.
 
@@ -78,9 +85,9 @@ USB is not a game-control transport. USB debugging is only useful for developer 
 | Lower-center analog stick | Right Stick — assign camera/look controls in the game |
 | D-pad, ABXY, LB/RB, Back/Start | Corresponding gamepad buttons |
 
-Android 0.5.18 defaults to linear Xbox Left Stick X input: **0° = 0%, 45° = 50%, 90° = 100%**, mirrored in the opposite direction. At 120° and 180° the stick remains at 100%. Quaternion sensor tracking continues through ±180° independently; only the output is saturated. Phone rotation does **not** specify the car's steering-wheel angle. No speed- or telemetry-based correction is applied by mDrive.
+Steering is linear by default in both modes. Phone rotations of 45°, 90° and 180° produce 25%, 50% and 100% steering in either direction. Tracking continues through ±180° and the output stays at full scale beyond that point.
 
-The first 0.5.18 launch applies this preset once (curve 1, deadzone 0, smoothing 0), without changing pairing, pedals, layout, or Wendy settings. Later custom steering settings are retained. Use **mDrive → Steering / pedals → F1 Linear 90°** to restore it. The driving display shows accumulated **Phone** angle and normalized **LX** (-1.00 to +1.00) together. Published Android 0.5.17 uses the previous 120° default.
+On the first launch after updating, a saved 90° range changes to 180°. Other saved ranges and response settings carry over. Choose **Menu → Steering / pedals → F1 Linear 180°** to restore the default preset.
 
 For the pedals, the point 10% above the bottom is 0%, and the point 10% below the top is 100%. The usable middle section is linear, giving fingers room at both ends. Brake and throttle can be held together.
 
@@ -199,13 +206,13 @@ From the repository root:
 
 ```powershell
 .\tools\build-app-icon.ps1
-.\tools\publish-receiver.ps1 -OutputDirectory release/distribution-0517
-.\tools\prepare-speech-assets.ps1 -OutputDirectory release/distribution-0517
-.\tools\prepare-distribution-notices.ps1 -OutputDirectory release/distribution-0517
+.\tools\publish-receiver.ps1 -OutputDirectory release/distribution-0519
+.\tools\prepare-speech-assets.ps1 -OutputDirectory release/distribution-0519
+.\tools\prepare-distribution-notices.ps1 -OutputDirectory release/distribution-0519
 .\tools\build-installer.ps1 -Compiler 'C:\path\to\Inno Setup 6\ISCC.exe'
 ```
 
-The receiver is self-contained; end users do not need the .NET SDK. The installer output is `release/installer/mDrive-0.5.17-Setup-x64.exe`. Packaging was tested with Inno Setup 6.7.3. Check the compiler's license for your distribution/use. The preparation scripts verify downloaded model/driver hashes and the official driver's signature without installing the driver.
+The receiver is self-contained; end users do not need the .NET SDK. The installer output is `release/installer/mDrive-0.5.19-Setup-x64.exe`. Packaging was tested with Inno Setup 6.7.3. Check the compiler's license for your distribution/use. The preparation scripts verify downloaded model/driver hashes and the official driver's signature without installing the driver.
 
 For just the receiver, run `tools/publish-receiver.ps1`; its default output is `release/receiver/PhoneWheel.Receiver.exe`. That EXE alone does not include the speech-model folder or install ViGEmBus.
 

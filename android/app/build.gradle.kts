@@ -19,8 +19,9 @@ android {
         applicationId = "dev.phonewheel"
         minSdk = 33
         targetSdk = 37
-        versionCode = 29
-        versionName = "0.5.18"
+        versionCode = 31
+        versionName = "0.5.20"
+        manifestPlaceholders["appLabel"] = "mDrive"
         testInstrumentationRunner = "dev.phonewheel.ControllerIsolationInstrumentation"
     }
 
@@ -35,6 +36,13 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (providers.gradleProperty("uiPreview").orNull == "true") {
+                applicationIdSuffix = ".preview"
+                versionNameSuffix = "-preview"
+                manifestPlaceholders["appLabel"] = "mDrive Preview"
+            }
+        }
         release {
             isDebuggable = false
             if (releaseSigningReady) signingConfig = signingConfigs.getByName("permanentRelease")

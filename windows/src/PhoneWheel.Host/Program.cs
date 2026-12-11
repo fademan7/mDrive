@@ -18,7 +18,7 @@ catch (Exception ex)
     Console.Error.WriteLine("Close any running receiver and try again.");
     exitCode = 1;
 }
-if ((interactive || args.Contains("--qr")) && exitCode != 0) MessageBox.Show("mDrive could not start. Close other receivers and check the ViGEm driver/network. See diagnostics for details.","mDrive");
+if ((interactive || args.Contains("--qr")) && exitCode == 1) MessageBox.Show("mDrive could not start. Close other receivers and check the network.","mDrive");
 return exitCode;
 
 static async Task<int> RunAsync(string[] args, bool interactive)
@@ -39,9 +39,11 @@ if (args.Contains("--usb") || args.Contains("--usb-test")) {
     Console.Error.WriteLine("USB mode was removed. Start mDrive normally for Wi-Fi pairing."); return 3;
 }
 var port = int.TryParse(GetOption(args, "--port"), out var p) ? p : 26760;
-var backend = GetOption(args, "--backend") ?? "vigem";
+var showWindow = interactive || args.Contains("--qr");
+var backend = GetOption(args, "--backend") ?? (showWindow ? OutputPicker.Choose() : "vigem");
+if (backend == null) return 0;
 // Installer guard only. No controller lock or change to session admission.
-using var installGuard=backend=="vigem"?new Mutex(false,"Local\\mDrive.Receiver"):null;
+using var installGuard=backend is "vigem" or "wheel"?new Mutex(false,"Local\\mDrive.Receiver"):null;
 var monitor = interactive || args.Contains("--monitor") || args.Contains("--qr");
 var session = ulong.TryParse(GetOption(args, "--session-hex"), System.Globalization.NumberStyles.HexNumber, null, out var configuredSession)
     ? configuredSession : RandomNonZeroUInt64();
@@ -59,13 +61,14 @@ try
         "null" => new NullGamepadOutput(),
         "csv" => new CsvGamepadOutput(GetOption(args, "--csv") ?? "host-output.csv"),
         "vigem" => new ViGEmGamepadOutput(),
-        _ => throw new ArgumentException("Backend must be null, csv, or vigem.")
+        "wheel" => new VJoyWheel(),
+        _ => throw new ArgumentException("Backend must be null, csv, vigem or wheel.")
     };
 }
 catch (Exception ex)
 {
     Console.Error.WriteLine($"OUTPUT ERROR: {ex.GetType().Name}: {ex.Message}");
-    Console.Error.WriteLine("Virtual gamepad driver (ViGEmBus) required. See README.md.");
+    if (showWindow) MessageBox.Show(ex.Message, $"mDrive · {backend} output");
     return 2;
 }
 
@@ -90,7 +93,7 @@ using var wendy = new WendyService(bindAddress, key,
 var audio=WendyAudioPreferences.Load();wendy.ConfigureAudio(audio.Input,audio.Output,audio.Volume,audio.Voice);
 if (args.Contains("--engineer")) wendy.SetEnabled(true);
 using var pairingWindow = interactive || args.Contains("--qr")
-    ? new PairingWindow(PairingPayload.Create(bindAddress, port, session, key), $"{bindAddress}:{port}", () => { if (!stop.IsCancellationRequested) stop.Cancel(); }, wendy,args.Contains("--audio-check")) : null;
+    ? new PairingWindow(PairingPayload.Create(bindAddress, port, session, key), $"{bindAddress}:{port}", output.Name, () => { if (!stop.IsCancellationRequested) stop.Cancel(); }, wendy,args.Contains("--audio-check")) : null;
 if (runSeconds > 0) stop.CancelAfter(TimeSpan.FromSeconds(runSeconds));
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 var diagnosticDirectory = GetOption(args, "--diagnostics-dir") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "mDrive", "diagnostics", "controller");

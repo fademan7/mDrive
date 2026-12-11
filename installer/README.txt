@@ -1,17 +1,25 @@
-mDrive 0.5.17 - Preview for Windows x64
+mDrive 0.5.19 - Preview for Windows x64
 Created by fademan7 / neojshin
 https://fademan7.github.io/
 neojshin@gmail.com
 
 mDrive is free software under GNU GPL version 3 only (GPL-3.0-only),
 without warranty. See notices/mDrive-GPL-3.0.txt and notices/COPYRIGHT.
-Matching source and build scripts: https://github.com/fademan7/mDrive/tree/v0.5.17
+Project source and build scripts: https://github.com/fademan7/mDrive
 Third-party components retain their own licenses.
 
 This installer includes the receiver, an offline English Vosk speech model,
 and the original signed ViGEmBus 1.22.0 installer. The existing driver is kept
 if its Windows service and driver file are present. No driver is uninstalled
 when removing mDrive, because other applications may share it.
+
+Select Xbox controller or Wheel at receiver startup. Wheel requires the optional
+signed x64 vJoy 2.2.2 driver (BrunnerInnovation/vJoy, default installation).
+Configure Device 1 with X, Y, Z, Rx, Ry and at least 16 buttons. Bind X to
+steering, Y to throttle and Z to brake in the game. Rx/Ry are camera axes.
+D-pad directions are buttons 1-4; LB/RB are 9/10 and ABXY are 13-16.
+Wheel mode currently sends input only. Xbox mode supports rumble.
+To switch, pause the game, close the receiver, reopen and scan the new QR.
 
 ViGEmBus is end-of-life. No future Windows or anti-cheat compatibility is
 promised. Do not disable Windows security or game anti-cheat protections.

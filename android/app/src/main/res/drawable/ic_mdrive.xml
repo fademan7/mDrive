@@ -1,7 +1,14 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="256" android:viewportHeight="256">
-    <path android:fillColor="#101820" android:pathData="M0,0H256V256H0Z"/>
-    <path android:fillColor="@android:color/transparent" android:strokeColor="#45e0c2" android:strokeWidth="18" android:pathData="M212,128A84,84 0,1 1,44 128A84,84 0,1 1,212 128"/>
-    <path android:strokeColor="#45e0c2" android:strokeWidth="16" android:strokeLineCap="round" android:pathData="M48,112L103,128M208,112L153,128M128,151V210"/>
-    <path android:fillColor="#eef9ff" android:pathData="M155,128A27,27 0,1 1,101 128A27,27 0,1 1,155 128"/>
-    <path android:strokeColor="#101820" android:strokeWidth="6" android:strokeLineJoin="round" android:pathData="M111,136V120L128,131L145,120V136"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#101B26" android:pathData="M0,0h108v108h-108z"/>
+    <!-- A flat-top formula rim, recessed grips and illuminated shift lights. -->
+    <path android:fillColor="#071019" android:pathData="M23,40Q24,35 31,35H77Q84,35 85,40L88,55Q89,60 85,65L74,77Q72,79 67,79H41Q36,79 34,77L23,65Q19,60 20,55Z"/>
+    <path android:fillColor="#DFF6F5" android:pathData="M24,37Q25,32 32,32H76Q83,32 84,37L87,52Q88,57 84,62L73,74Q71,76 66,76H42Q37,76 35,74L24,62Q20,57 21,52Z"/>
+    <path android:fillColor="#223849" android:pathData="M28,40L33,37H75L80,40L82,52L76,56L68,48H40L32,56L26,52Z"/>
+    <path android:fillColor="#101B26" android:pathData="M38,60L44,53H64L70,60L64,69H44Z"/>
+    <path android:fillColor="#43F0C4" android:pathData="M36,62L42,68H66L72,62L74,65L68,72H40L34,65Z"/>
+    <path android:fillColor="#43F0C4" android:pathData="M43,43l2,-4h5l-2,4z M51,43l2,-4h5l-2,4z"/>
+    <path android:fillColor="#FF875A" android:pathData="M59,43l2,-4h5l-2,4z"/>
+    <path android:fillColor="#DFF6F5" android:pathData="M43,62l4,-8h3l4,4l4,-4h3l3,8h-4l-1,-4l-5,5l-5,-5l-2,4z"/>
 </vector>

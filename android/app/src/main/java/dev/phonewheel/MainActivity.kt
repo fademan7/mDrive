@@ -139,7 +139,7 @@ class MainActivity : Activity(), SensorEventListener {
         }
     }
     private lateinit var haptics: HapticScheduler
-    private var halfRange = 90.0
+    private var halfRange = 180.0
     private var deadzone = 0.0
     private var smoothingMs = 0.0
     private var responseCurve = 1.0
@@ -202,6 +202,7 @@ class MainActivity : Activity(), SensorEventListener {
         }
         fun action(label: String, work: () -> Unit) = Button(this).apply {
             text = label; textSize = 13f; isAllCaps = false; minWidth = 0; minimumWidth = 0; setPadding(dp(4), 0, dp(4), 0)
+            styleAction(this)
             setOnClickListener { work() }
         }
         // Keep the original pedal surface full-screen. Only this small center
@@ -214,7 +215,7 @@ class MainActivity : Activity(), SensorEventListener {
             addView(flagBadge, LinearLayout.LayoutParams(dp(24),dp(24)))
             wendySummary = TextView(this@MainActivity).apply { text=""; textSize=12f; gravity=Gravity.CENTER; maxLines=2; setTextColor(Color.rgb(255,210,100)) }
             addView(wendySummary, LinearLayout.LayoutParams(0,dp(42),1.5f))
-            addView(action("mDrive ⚙") { showOptions() }, LinearLayout.LayoutParams(0,dp(42),1f))
+            addView(action("Menu") { showOptions() }, LinearLayout.LayoutParams(0,dp(42),1f))
         })
         panel.addView(status, LinearLayout.LayoutParams(-1,dp(18)))
 
@@ -270,22 +271,30 @@ class MainActivity : Activity(), SensorEventListener {
     }
 
     private fun showOptions() {
-        val fields = inlineFields("mDrive")
-        val actions = listOf<Pair<String, () -> Unit>>(
-            "QR connection" to { closeInlinePanel(); scanConnection() },
+        val fields = inlineFields("Drive controls")
+        addGrid(fields, listOf(
+            "Scan QR" to { closeInlinePanel(); scanConnection() },
             "Center wheel" to { closeInlinePanel(); calibrateCenter() },
-            "Wendy · F1 2025/2026" to { showWendyOptions() },
             "Steering / pedals" to { closeInlinePanel(); showSteeringDialog() },
-            "Control layout" to { closeInlinePanel(); if(!pedals.editMode) toggleEditMode() },
-            "Diagnostics" to { showControllerDiagnostics() }, "About" to { showAbout() })
-        addGrid(fields, actions)
+            "Edit layout" to { closeInlinePanel(); if(!pedals.editMode) toggleEditMode() }))
+        fields.addView(TextView(this).apply {
+            text = "Race engineer & settings"; setPadding(dp(4),dp(10),0,dp(4))
+            setTextColor(Color.rgb(151, 211, 204)); textSize = 14f
+        })
+        addGrid(fields, listOf("Wendy · F1" to { showWendyOptions() },
+            "Diagnostics" to { showControllerDiagnostics() }, "About" to { showAbout() }))
         showInlinePanel(fields)
+    }
+    private fun styleAction(button: Button) {
+        button.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(40,61,70))
+        button.setTextColor(Color.WHITE)
+        button.letterSpacing = .015f
     }
     private fun addGrid(fields: LinearLayout, actions: List<Pair<String, () -> Unit>>) {
         actions.chunked(2).forEach { pair ->
             fields.addView(LinearLayout(this).apply {
                 orientation=LinearLayout.HORIZONTAL
-                pair.forEach { (label, work) -> addView(Button(this@MainActivity).apply { text=label; isAllCaps=false; textSize=13f; setOnClickListener { work() } }, LinearLayout.LayoutParams(0,dp(48),1f)) }
+                pair.forEach { (label, work) -> addView(Button(this@MainActivity).apply { text=label; isAllCaps=false; textSize=13f; styleAction(this); setOnClickListener { work() } }, LinearLayout.LayoutParams(0,dp(48),1f)) }
             })
         }
     }
@@ -322,18 +331,20 @@ class MainActivity : Activity(), SensorEventListener {
         // activity focus, or restart either network connection.
         val fields = inlineFields("Wendy · F1 2025 / 2026")
         wendyInfo = TextView(this).apply { setTextColor(Color.WHITE); textSize = 13f }
+        fields.addView(wendyInfo)
         addGrid(fields, listOf(
             "Connect voice status" to { wendy.setAlwaysListening(true,false); showWendyOptions() },
             "Retry voice" to { wendy.retry(); closeInlinePanel() }, "About" to { showAbout() }))
-        showInlinePanel(fields)
+        showInlinePanel(fields, preserveInfo = true)
+        updateWendyInfo()
     }
     private fun inlineFields(title: String) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(8)); setBackgroundColor(0xFF202830.toInt())
-        addView(TextView(this@MainActivity).apply { text = title; setTextColor(Color.WHITE); textSize = 17f })
+        addView(TextView(this@MainActivity).apply { text = title; setTextColor(Color.WHITE); textSize = 19f; typeface = android.graphics.Typeface.DEFAULT_BOLD })
     }
     private fun showInlinePanel(fields: LinearLayout, preserveInfo: Boolean = false) {
         inlinePanel?.let { rootContent.removeView(it) }; if (!preserveInfo) wendyInfo = null
-        fields.addView(Button(this).apply { text = "Close"; setOnClickListener { closeInlinePanel() } })
+        fields.addView(Button(this).apply { text = "Back to driving"; isAllCaps = false; styleAction(this); setOnClickListener { closeInlinePanel() } })
         val scroll = ScrollView(this).apply { isFillViewport = false; addView(fields) }
         inlinePanel = scroll
         rootContent.addView(scroll, FrameLayout.LayoutParams((rootContent.width * .48f).toInt(), (rootContent.height * .92f).toInt(), Gravity.CENTER))
@@ -369,14 +380,14 @@ class MainActivity : Activity(), SensorEventListener {
     private fun showSteeringDialog() {
         releaseInputs("Steering setup · controls released")
         val fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(4), dp(20), 0) }
-        val range = labeledField(fields, "Phone angle for full Xbox LX (45–180°)", halfRange.toString())
+        val range = labeledField(fields, "Phone angle for full steering input (45–180°)", halfRange.toString())
         val dead = labeledField(fields, "Center deadzone (0–5°)", deadzone.toString())
         val smooth = labeledField(fields, "Sensor smoothing (0–30 ms)", smoothingMs.toString())
         val curve = labeledField(fields, "Response curve (0.6–2.0, 1=linear)", responseCurve.toString())
-        fields.addView(TextView(this).apply { text = "Pedals: bottom 10%=0%, top 10%=100%, linear in between. The white line shows the detected touch.\nF1 default: curve 1 / deadzone 0 / smoothing 0. Phone 0°=LX 0%, 45°=50%, 90°=100%, mirrored left/right. Beyond 90°, LX stays at 100% while phone tracking continues through 180°. This is stick input, not the car's wheel angle; game steering assistance still applies." })
+        fields.addView(TextView(this).apply { text = "F1 Linear maps 90° to half steering and 180° to full steering in either direction.\nThe top and bottom 10% of each pedal give your finger room at full and zero input." })
         val scroll = ScrollView(this).apply { addView(fields) }
         AlertDialog.Builder(this).setTitle("Steering / pedal settings")
-            .setNeutralButton("F1 Linear 90°") { _, _ -> applySettings("90", "0", "0", "1") }
+            .setNeutralButton("F1 Linear 180°") { _, _ -> applySettings("180", "0", "0", "1") }
             .setView(scroll).setPositiveButton("Apply") { _, _ ->
                 applySettings(range.text.toString(), dead.text.toString(), smooth.text.toString(), curve.text.toString())
             }.setNegativeButton("Cancel", null).show()
@@ -395,19 +406,19 @@ class MainActivity : Activity(), SensorEventListener {
             .putFloat("halfRange180", range.toFloat()).putFloat("deadzone", dead.toFloat()).putFloat("smoothing", smooth.toFloat())
             .putFloat("curve", curve.toFloat()).apply()
         calibrated = false; rebuildEstimator()
-        epoch++; autoDrive.request(true); status.text = "Xbox LX full scale at ±${range.toInt()}° · preparing auto center"
+        epoch++; autoDrive.request(true); status.text = "Full steering at ±${range.toInt()}° · preparing auto center"
     }
 
     private fun loadSettings() {
         val p = getSharedPreferences(SETTINGS, Context.MODE_PRIVATE)
         // Requested one-time upgrade, before a controller session is created.
         // Keep all pairing, pedal, layout and Wendy preferences unchanged.
-        if (!p.getBoolean("linear90Applied", false)) {
-            p.edit().putFloat("halfRange180", 90f).putFloat("deadzone", 0f)
-                .putFloat("smoothing", 0f).putFloat("curve", 1f)
-                .putBoolean("linear90Applied", true).apply()
+        if (!p.getBoolean("range180DefaultApplied", false)) {
+            val edit = p.edit()
+            if (p.getFloat("halfRange180", 90f) == 90f) edit.putFloat("halfRange180", 180f)
+            edit.putBoolean("range180DefaultApplied", true).apply()
         }
-        halfRange = p.getFloat("halfRange180", 90f).toDouble(); deadzone = p.getFloat("deadzone", 0f).toDouble()
+        halfRange = p.getFloat("halfRange180", 180f).toDouble(); deadzone = p.getFloat("deadzone", 0f).toDouble()
         smoothingMs = p.getFloat("smoothing", 0f).toDouble(); responseCurve = p.getFloat("curve", 1f).toDouble()
     }
 

@@ -1,0 +1,56 @@
+name: Sign Android release
+on:
+  workflow_dispatch:
+    inputs:
+      draft_id:
+        description: Draft release ID containing the tested unsigned APK
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: android-release-signing
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify tested build and release target
+        env:
+          DRAFT: ${{ inputs.draft_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$DRAFT" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/$DRAFT" > "$RUNNER_TEMP/release.json"
+          jq -e --arg sha "$GITHUB_SHA" '.draft and .tag_name == "v0.5.20" and .target_commitish == $sha' "$RUNNER_TEMP/release.json"
+          asset=$(jq -er '.assets[] | select(.name == "app-release-unsigned.apk") | .id' "$RUNNER_TEMP/release.json")
+          gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > "$RUNNER_TEMP/app-release-unsigned.apk"
+          (cd "$RUNNER_TEMP" && sha256sum -c "$GITHUB_WORKSPACE/android/signing/unsigned-0.5.20.sha256")
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" || sdkmanager "build-tools;35.0.0"
+      - name: Sign with permanent certificate and verify lineage
+        env:
+          KEYSTORE: ${{ secrets.MDRIVE_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.MDRIVE_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.MDRIVE_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MDRIVE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/release.p12"' EXIT
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.p12"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          apk="$RUNNER_TEMP/mDrive-0.5.20.apk"
+          "$signer" sign --ks "$RUNNER_TEMP/release.p12" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --lineage android/signing/debug-to-release.lineage --rotation-min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true --v4-signing-enabled false --out "$apk" "$RUNNER_TEMP/app-release-unsigned.apk"
+          "$signer" verify --verbose --print-certs --min-sdk-version 33 "$apk" > "$RUNNER_TEMP/verified.txt"
+          pin=$(tr -d '\r\n' < android/signing/release-certificate.sha256)
+          grep -F "certificate SHA-256 digest: $pin" "$RUNNER_TEMP/verified.txt"
+      - name: Return verified APK for release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mDrive-0.5.20-signed
+          path: ${{ runner.temp }}/mDrive-0.5.20.apk
+          if-no-files-found: error
+          retention-days: 3

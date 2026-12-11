@@ -15,7 +15,7 @@ class SteeringSaturationTest {
     @Test fun requestedMappingSurvivesBothExistingPacketKindsWithHeldPedals() {
         for (direction in listOf(-1, 1)) {
             val e = SteeringEstimator().apply { calibrate(pose(0.0)) }
-            listOf(0.0 to 0f, 45.0 to .5f, 90.0 to 1f, 120.0 to 1f, 180.0 to 1f)
+            listOf(0.0 to 0f, 45.0 to .25f, 90.0 to .5f, 120.0 to (2f / 3), 180.0 to 1f)
                 .forEachIndexed { index, (angle, expected) ->
                     val lx = e.update(pose(angle * direction), (index + 1) * 5_000_000L)
                     assertEquals(expected * direction, lx, .0001f)
@@ -38,7 +38,7 @@ class SteeringSaturationTest {
         path.forEachIndexed { index, angle ->
             val lx = e.update(pose(angle.toDouble(), if (index % 2 == 0) 1.0 else -1.0),
                 (index + 1) * 5_000_000L)
-            assertEquals("phone=$angle", (angle / 90.0).coerceIn(-1.0, 1.0).toFloat(), lx, .0001f)
+            assertEquals("phone=$angle", (angle / 180.0).coerceIn(-1.0, 1.0).toFloat(), lx, .0001f)
             assertEquals(-angle.toDouble(), e.angleDegrees, .0001)
         }
     }
@@ -50,7 +50,7 @@ class SteeringSaturationTest {
                 List(12_000) { 180.0 + if (it % 2 == 0) .1 else -.1 } + listOf(120.0, 90.0, 45.0, 0.0)
             path.forEachIndexed { index, angle ->
                 val lx = e.update(pose(angle * direction), (index + 1) * 5_000_000L)
-                assertEquals((direction * angle / 90).coerceIn(-1.0, 1.0).toFloat(), lx, .0001f)
+                assertEquals((direction * angle / 180).coerceIn(-1.0, 1.0).toFloat(), lx, .0001f)
                 assertEquals(-angle * direction, e.angleDegrees, .0001)
             }
         }

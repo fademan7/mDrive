@@ -9,7 +9,7 @@ internal sealed class PairingWindow : IDisposable
     private readonly CancellationTokenSource close = new();
     private string status = "Waiting · scan this QR on your phone";
 
-    public PairingWindow(string payload, string address, Action stop, WendyService? wendy = null,bool checkAudio=false)
+    public PairingWindow(string payload, string address, string outputName, Action stop, WendyService? wendy = null,bool checkAudio=false)
     {
         var thread = new Thread(() =>
         {
@@ -19,7 +19,7 @@ internal sealed class PairingWindow : IDisposable
                 using var appIcon=Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
                 using var form = new Form {
                     Icon = appIcon,
-                    Text = "mDrive · Wi-Fi & Wendy", ClientSize = new Size(640, 775),
+                    Text = "mDrive · Receiver", ClientSize = new Size(650, 560),
                     StartPosition = FormStartPosition.CenterScreen,
                     FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false,
                     BackColor = Color.FromArgb(22, 27, 33), ForeColor = Color.White,
@@ -30,15 +30,25 @@ internal sealed class PairingWindow : IDisposable
                 using var png = new PngByteQRCode(data);
                 using var stream = new MemoryStream(png.GetGraphic(10));
                 using var bitmap = new Bitmap(stream);
-                var title = new Label { Text = "mDrive · Wi-Fi & Wendy", Bounds = new Rectangle(20, 12, 600, 38), TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 17, FontStyle.Bold) };
+                var tabs = new TabControl { Dock = DockStyle.Fill };
+                TabPage Page(string name) {
+                    var page = new TabPage(name) { BackColor = form.BackColor, ForeColor = form.ForeColor, AutoScroll = true };
+                    tabs.TabPages.Add(page);
+                    return page;
+                }
+                var drive = Page("Drive");
+                var radio = Page("Wendy & audio");
+                form.Controls.Add(tabs);
+                var title = new Label { Text = outputName == "vigem-xbox360" ? "Xbox controller" : outputName, Bounds = new Rectangle(20, 12, 600, 38), Font = new Font("Segoe UI", 18, FontStyle.Bold) };
                 var qr = new PictureBox { Image = bitmap, SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(20, 62, 205, 205), BackColor = Color.White };
-                var instructions = new Label { Text = $"Same Wi-Fi network\nPhone: mDrive > QR connection\nHold level and release controls to start\nPC: {address}", Bounds = new Rectangle(245, 64, 375, 102) };
-                var state = new Label { Bounds = new Rectangle(245, 175, 375, 138), Font=new Font("Segoe UI",9), ForeColor = Color.LightGreen };
-                form.Controls.AddRange([title, qr, instructions, state]);
+                var instructions = new Label { Text = $"Pair your phone\n\nOpen mDrive → Scan QR on the same Wi-Fi.\nHold the phone level to start.\n\n{address}" +
+                    (outputName.Contains("vJoy") ? "\n\nF1 bindings    X  steering   ·   Y  throttle   ·   Z  brake" : ""), Bounds = new Rectangle(245, 62, 375, 205) };
+                var state = new Label { Bounds = new Rectangle(20, 287, 590, 185), Padding = new Padding(12), BackColor = Color.FromArgb(33,46,54), Font=new Font("Segoe UI",10), ForeColor = Color.PaleTurquoise };
+                drive.Controls.AddRange([title, qr, instructions, state]);
                 var engineerToggle = new CheckBox { Text = "Wendy · F1 2025 / 2026", Checked = wendy?.Enabled == true, Bounds = new Rectangle(25, 300, 400, 28), AutoSize = false };
                 var engineerStatus = new Label { Bounds = new Rectangle(25, 337, 590, 58), ForeColor = Color.LightSkyBlue, Font = new Font("Segoe UI", 10) };
                 engineerToggle.CheckedChanged += (_, _) => wendy?.SetEnabled(engineerToggle.Checked);
-                form.Controls.AddRange([engineerToggle, engineerStatus]);
+                radio.Controls.AddRange([engineerToggle, engineerStatus]);
                 var input=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,Bounds=new(115,405,170,30)};
                 var output=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,Bounds=new(440,405,170,30)};
                 input.Items.AddRange(["PC","Android"]);output.Items.AddRange(["PC","Android"]);
@@ -53,14 +63,14 @@ internal sealed class PairingWindow : IDisposable
                 using var saveTimer=new System.Windows.Forms.Timer {Interval=600};
                 saveTimer.Tick+=(_,_)=>{saveTimer.Stop();if(wendy!=null)saved=WendyAudioPreferences.Save(wendy.Audio);};
                 input.SelectedIndexChanged+=(_,_)=>{saveTimer.Stop();saveTimer.Start();};output.SelectedIndexChanged+=(_,_)=>{saveTimer.Stop();saveTimer.Start();};volume.ValueChanged+=(_,_)=>{saveTimer.Stop();saveTimer.Start();};
-                form.Controls.AddRange([new Label {Text="Microphone",Bounds=new(25,408,90,30)},input,new Label {Text="Voice output",Bounds=new(325,408,115,30)},output,
+                radio.Controls.AddRange([new Label {Text="Microphone",Bounds=new(25,408,90,30)},input,new Label {Text="Voice output",Bounds=new(325,408,115,30)},output,
                     new Label {Text="Wendy volume",Bounds=new(25,460,120,30)},volume,volumeLabel,audioHealth,
                     new Label {Text="PC audio uses Windows default microphone / playback device.\nUse the Windows volume mixer to balance the game and Wendy.",Bounds=new(25,593,590,45),Font=new Font("Segoe UI",9)}]);
                 var voices=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Bounds=new(135,642,475,30)};
                 var voiceNames=new List<string>{""};
                 voices.Items.Add("Automatic English voice");
                 voices.SelectedIndex=0;
-                form.Controls.AddRange([new Label{Text="PC voice",Bounds=new(25,645,100,30)},voices]);
+                radio.Controls.AddRange([new Label{Text="PC voice",Bounds=new(25,645,100,30)},voices]);
                 form.Shown+=async (_,_)=>{
                     var installed=await Task.Run(()=>{
                         try {using var synth=new System.Speech.Synthesis.SpeechSynthesizer();
@@ -80,7 +90,7 @@ internal sealed class PairingWindow : IDisposable
                 var about = new Button { Text = "About", Bounds = new Rectangle(520, 715, 95, 32) };
                 about.Click += (_, _) => {
                     using var credits = new Form { Text = "mDrive · Creator", ClientSize = new Size(465, 175), StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false };
-                    credits.Controls.Add(new Label { Text = "mDrive 0.5.14 · Created by fademan7 / neojshin", Bounds = new Rectangle(20, 18, 430, 35) });
+                    credits.Controls.Add(new Label { Text = "mDrive · Created by fademan7 / neojshin", Bounds = new Rectangle(20, 18, 430, 35) });
                     var website = new LinkLabel { Text = "https://fademan7.github.io/", Bounds = new Rectangle(20, 65, 420, 30) };
                     var email = new LinkLabel { Text = "neojshin@gmail.com", Bounds = new Rectangle(20, 105, 420, 30) };
                     void Open(string uri) { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri) { UseShellExecute = true }); } catch { MessageBox.Show(credits, uri, "Creator contact"); } }
@@ -88,7 +98,7 @@ internal sealed class PairingWindow : IDisposable
                     email.LinkClicked += (_, _) => Open("mailto:neojshin@gmail.com");
                     credits.Controls.AddRange([website, email]); credits.ShowDialog(form);
                 };
-                form.Controls.Add(about);
+                radio.Controls.Add(about);
                 debug.Click += (_, _) => {
                     using var details = new Form { Text = "Wendy · Heard / Intent / Response", Size = new Size(780, 580), StartPosition = FormStartPosition.CenterParent };
                     var text = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical };
@@ -97,7 +107,7 @@ internal sealed class PairingWindow : IDisposable
                     void Refresh() { var value = ((wendy?.Diagnostics ?? "OFF") + "\n\nSaved garage recommendations (not applied):\n" + wendy?.Recommendations).Replace("\n", "\r\n"); if (text.Text != value) text.Text = value; }
                     update.Tick += (_, _) => Refresh(); Refresh(); update.Start(); details.ShowDialog(form);
                 };
-                form.Controls.Add(debug);
+                radio.Controls.Add(debug);
                 var audioCheck=new Button{Text="Audio check",Bounds=new Rectangle(225,715,180,32)};
                 audioCheck.Click+=async (_,_)=> {
                     audioCheck.Enabled=false;
@@ -115,7 +125,8 @@ internal sealed class PairingWindow : IDisposable
                     }catch(Exception){MessageBox.Show(form,"Audio devices/English output could not be checked. Select Android audio or check Windows speech settings.","mDrive audio check");}
                     finally{if(!audioCheck.IsDisposed)audioCheck.Enabled=true;}
                 };
-                form.Controls.Add(audioCheck);
+                radio.Controls.Add(audioCheck);
+                foreach (Control control in radio.Controls) control.Top -= 280;
                 if(checkAudio)form.Shown+=(_,_)=>audioCheck.PerformClick();
                 using var timer = new System.Windows.Forms.Timer { Interval = 250 };
                 timer.Tick += (_, _) => { if (close.IsCancellationRequested) form.Close(); else { state.Text = Volatile.Read(ref status); engineerStatus.Text = wendy?.Display ?? "F1 Engineer: OFF";audioHealth.Text=(wendy?.AudioHealth??"")+(saved?"":"\nAudio preferences could not be saved."); } };

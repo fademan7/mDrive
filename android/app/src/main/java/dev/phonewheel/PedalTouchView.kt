@@ -79,6 +79,8 @@ private data class ControlBox(
 class PedalTouchView(context: Context) : View(context) {
     companion object {
         private const val PREFS = "phonewheel_controls"
+        private val faceButtonColors = mapOf("a" to 0xff8ce6a5.toInt(), "b" to 0xffff9a92.toInt(),
+            "x" to 0xff9ccfff.toInt(), "y" to 0xffffd77b.toInt())
         private const val LAYOUT_KEY = "layout_v3_edge_pedals"
         private fun defaults() = mutableListOf(
             ControlBox("brake", "Brake", ControlKind.BRAKE, x = 0f, y = 0f, w = .25f, h = 1f),
@@ -314,7 +316,7 @@ class PedalTouchView(context: Context) : View(context) {
 
     private fun drawPedal(canvas: Canvas, box: ControlBox, rect: RectF) {
         val value = if (box.kind == ControlKind.BRAKE) brake.value else throttle.value
-        val base = if (box.kind == ControlKind.BRAKE) Color.rgb(165, 56, 65) else Color.rgb(35, 145, 82)
+        val base = if (box.kind == ControlKind.BRAKE) Color.rgb(159, 62, 68) else Color.rgb(24, 117, 103)
         paint.color = Color.rgb(31, 38, 45); canvas.drawRect(rect, paint)
         val fill = RectF(rect.left, rect.bottom - rect.height() * value, rect.right, rect.bottom)
         paint.color = base; canvas.drawRect(fill, paint)
@@ -323,11 +325,19 @@ class PedalTouchView(context: Context) : View(context) {
         canvas.drawRect(rect.left, rect.bottom - rect.height() * PedalResponse.EDGE_MARGIN, rect.right, rect.bottom, paint)
         paint.color = Color.LTGRAY; paint.textAlign = Paint.Align.CENTER
         paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics)
-        canvas.drawText("Top 10% · full", rect.centerX(), rect.top + rect.height() * .07f, paint)
-        canvas.drawText("Bottom 10% · zero", rect.centerX(), rect.bottom - rect.height() * .035f, paint)
+        canvas.drawText("FULL", rect.centerX(), rect.top + rect.height() * .07f, paint)
+        canvas.drawText("ZERO", rect.centerX(), rect.bottom - rect.height() * .035f, paint)
+        paint.color = Color.argb(100, 225, 239, 241)
+        for (tick in 1..9) {
+            val y = rect.bottom - rect.height() * tick / 10f
+            val length = rect.width() * (if (tick == 5) .15f else .07f)
+            canvas.drawRect(rect.left, y, rect.left + length, y + resources.displayMetrics.density, paint)
+            canvas.drawRect(rect.right - length, y, rect.right, y + resources.displayMetrics.density, paint)
+        }
         paint.color = Color.WHITE; paint.textAlign = Paint.Align.CENTER
-        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 25f, resources.displayMetrics)
-        canvas.drawText(box.label, rect.centerX(), rect.centerY() - paint.textSize * .65f, paint)
+        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 15f, resources.displayMetrics)
+        canvas.drawText(box.label.uppercase(java.util.Locale.US), rect.centerX(), rect.centerY() - paint.textSize, paint)
+        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 32f, resources.displayMetrics)
         canvas.drawText("${(value * 100).roundToInt()}%", rect.centerX(), rect.centerY() + paint.textSize * .65f, paint)
         // Show Android's actual contact centroid, not an inferred fingertip edge.
         val pedal = if (box.kind == ControlKind.BRAKE) brake else throttle
@@ -340,17 +350,16 @@ class PedalTouchView(context: Context) : View(context) {
             canvas.drawCircle(point.x.coerceIn(rect.left + 14f, rect.right - 14f), y, 12f, paint)
             paint.style = Paint.Style.FILL
             paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 12f, resources.displayMetrics)
-            val rawPercent = ((1f - point.y / height).coerceIn(0f, 1f) * 100).roundToInt()
-            canvas.drawText("Touch position $rawPercent%", rect.centerX(), rect.top + rect.height() * .84f, paint)
         }
     }
 
     private fun drawButton(canvas: Canvas, box: ControlBox, rect: RectF) {
         val pressed = buttonPointers.values.any { it == box.bit }
         paint.color = if (pressed) Color.rgb(80, 190, 220) else Color.rgb(48, 59, 69)
-        val radius = minOf(rect.width(), rect.height()) * .5f
+        val radius = minOf(rect.width(), rect.height()) * (if (box.id in faceButtonColors) .5f else .22f)
         canvas.drawRoundRect(rect, radius, radius, paint)
-        paint.color = Color.WHITE; paint.textAlign = Paint.Align.CENTER
+        paint.color = if (pressed) Color.BLACK else faceButtonColors[box.id] ?: Color.WHITE
+        paint.textAlign = Paint.Align.CENTER
         paint.textSize = minOf(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 18f, resources.displayMetrics), rect.height() * .38f)
         canvas.drawText(box.label, rect.centerX(), rect.centerY() - (paint.ascent() + paint.descent()) / 2f, paint)
     }

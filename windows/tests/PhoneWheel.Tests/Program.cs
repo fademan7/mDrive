@@ -14,6 +14,7 @@ static int Main(string[] args)
         ("all packet codecs", AllPacketCodecs),
         ("invalid packets", InvalidPackets),
         ("xinput independent triggers", IndependentTriggers),
+        ("vJoy wheel report ABI, pedals and neutral", WheelMapping),
         ("sequence wrap", SequenceWrap),
         ("safety dwell timeout and rearm", SafetyTransitions),
         ("authenticated reconnect releases and rejects replay", AuthenticatedReconnect),
@@ -130,6 +131,21 @@ static void InvalidPackets()
     BinaryPrimitives.WriteInt32LittleEndian(nan.AsSpan(32), BitConverter.SingleToInt32Bits(float.NaN));
     Resign(nan);
     Throws(() => Pwr1Codec.DecodeControl(nan, Key, Session));
+}
+
+static void WheelMapping()
+{
+    var range = new WheelAxis(0, 32767);
+    var axes = new WheelAxes(range, new(1, 32768), new(0, 1000), range, range);
+    Equal(124, System.Runtime.InteropServices.Marshal.SizeOf<WheelReport>());
+    foreach (var (input, expected) in new[] { (-1f, 0), (-.5f, 8192), (0f, 16384), (.5f, 24575), (1f, 32767) }) {
+        var r = WheelReport.FromControls(new(input, 1, .3f, 0x8104, 1, -1), axes);
+        Equal(expected, r.Steering); Equal(32768, r.Throttle); Equal(300, r.Brake);
+        Equal(0x8104u, r.Buttons); Equal(32767, r.LookX); Equal(32767, r.LookY);
+    }
+    var neutral = WheelReport.FromControls(Controls.Neutral, axes);
+    Equal(16384, neutral.Steering); Equal(1, neutral.Throttle); Equal(0, neutral.Brake);
+    Equal(0u, neutral.Buttons); Equal(uint.MaxValue, neutral.Hat1);
 }
 
 static void IndependentTriggers()

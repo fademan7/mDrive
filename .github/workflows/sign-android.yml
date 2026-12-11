@@ -16,7 +16,7 @@ jobs:
         run: |
           set -euo pipefail
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0"
           sh gradlew -PinstrumentationBuildType=release :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease -x :app:validateReleaseCredentials --no-daemon
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -37,7 +37,7 @@ jobs:
         with:
           name: unsigned-apk
           path: ${{ runner.temp }}
-      - run: test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" || sdkmanager "build-tools;35.0.0"
+      - run: test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
       - name: Sign with permanent certificate and verify lineage
         env:
           KEYSTORE: ${{ secrets.MDRIVE_KEYSTORE_BASE64 }}

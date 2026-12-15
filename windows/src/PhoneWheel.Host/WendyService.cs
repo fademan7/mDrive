@@ -8,7 +8,7 @@ using PhoneWheel.Core;
 
 namespace PhoneWheel.Host;
 
-internal sealed class WendyService(IPAddress bind, byte[] key, int port = 26762, int telemetryPort = 20777, IWendyPcVoice? pcVoice = null) : IDisposable
+internal sealed class WendyService(IPAddress bind, byte[] key, int port = 26762, int telemetryPort = 20777, IWendyPcVoice? pcVoice = null, F1WheelFeed? wheelFeed = null) : IDisposable
 {
     private WendyAudioSettings audio = new();
     public WendyAudioSettings Audio => Volatile.Read(ref audio);
@@ -84,19 +84,19 @@ internal sealed class WendyService(IPAddress bind, byte[] key, int port = 26762,
         try
         {
             token.ThrowIfCancellationRequested();
-            using var telemetry = new UdpClient(new IPEndPoint(IPAddress.Loopback, telemetryPort));
-            telemetry.Client.ReceiveBufferSize = 65536;
+            using var telemetry = wheelFeed == null ? new UdpClient(new IPEndPoint(IPAddress.Loopback, telemetryPort)) : null;
+            if (telemetry != null) telemetry.Client.ReceiveBufferSize = 65536;
             listener = new TcpListener(bind, port); listener.Start(1);
             using var closeListener = token.Register(listener.Stop);
             var receive = Task.Run(async () => {
                 IPEndPoint? source = null; double sourceAt = double.NegativeInfinity;
+                void Observe(UdpReceiveResult packet) {
+                    if (source != null && !packet.RemoteEndPoint.Equals(source) && Now() - sourceAt < 3000) return;
+                    lock (sync) if (race.Ingest(packet.Buffer, Now())) { CheckControllerConnection(); source = packet.RemoteEndPoint; sourceAt = Now(); engineer.Observe(race, Now()); }
+                }
                 try {
-                    while (!token.IsCancellationRequested)
-                    {
-                        var packet = await telemetry.ReceiveAsync(token);
-                        if (source != null && !packet.RemoteEndPoint.Equals(source) && Now() - sourceAt < 3000) continue;
-                        lock (sync) if (race.Ingest(packet.Buffer, Now())) { CheckControllerConnection(); source = packet.RemoteEndPoint; sourceAt = Now(); engineer.Observe(race, Now()); }
-                    }
+                    if (wheelFeed != null) await wheelFeed.Forward(Observe, token);
+                    else while (!token.IsCancellationRequested) Observe(await telemetry!.ReceiveAsync(token));
                 } catch (OperationCanceledException) { }
                 catch (SocketException) { lock (lifecycle) if (lifetime == owner) Volatile.Write(ref display, "F1 2025/2026: ERROR | Telemetry socket stopped. Toggle OFF/ON."); owner.Cancel(); }
             }, token);

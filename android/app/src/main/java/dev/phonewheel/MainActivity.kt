@@ -26,6 +26,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.FrameLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicReference
@@ -277,6 +278,7 @@ class MainActivity : Activity(), SensorEventListener {
             "Center wheel" to { closeInlinePanel(); calibrateCenter() },
             "Steering / pedals" to { closeInlinePanel(); showSteeringDialog() },
             "Edit layout" to { closeInlinePanel(); if(!pedals.editMode) toggleEditMode() }))
+        addVibrationControl(fields)
         fields.addView(TextView(this).apply {
             text = "Race engineer & settings"; setPadding(dp(4),dp(10),0,dp(4))
             setTextColor(Color.rgb(151, 211, 204)); textSize = 14f
@@ -284,6 +286,47 @@ class MainActivity : Activity(), SensorEventListener {
         addGrid(fields, listOf("Wendy · F1" to { showWendyOptions() },
             "Diagnostics" to { showControllerDiagnostics() }, "About" to { showAbout() }))
         showInlinePanel(fields)
+    }
+    private fun addVibrationControl(fields: LinearLayout) {
+        val label = TextView(this).apply {
+            text = "Vibration"; textSize = 14f; setTextColor(Color.WHITE)
+            setPadding(dp(5), 0, 0, 0)
+        }
+        val value = TextView(this).apply {
+            textSize = 14f; gravity = Gravity.END; setTextColor(Color.rgb(115, 222, 206))
+            setPadding(0, 0, dp(5), 0)
+        }
+        val slider = SeekBar(this).apply {
+            max = 100
+            progress = haptics.strength
+            contentDescription = "Vibration strength"
+            isHapticFeedbackEnabled = false
+        }
+        fun update(percent: Int) {
+            value.text = if (percent == 0) "Off" else "$percent%"
+            slider.stateDescription = value.text
+        }
+        update(slider.progress)
+        slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            private var dragging = false
+            override fun onStartTrackingTouch(bar: SeekBar) { dragging = true }
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                update(progress)
+                haptics.setVibrationStrength(progress)
+                if (!dragging) haptics.saveStrength(preview = false)
+            }
+            override fun onStopTrackingTouch(bar: SeekBar) {
+                dragging = false
+                haptics.saveStrength(preview = foreground && hasWindowFocus())
+            }
+        })
+        fields.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(label)
+            addView(slider, LinearLayout.LayoutParams(0, dp(48), 1f))
+            addView(value, LinearLayout.LayoutParams(dp(54), LinearLayout.LayoutParams.WRAP_CONTENT))
+        })
     }
     private fun styleAction(button: Button) {
         button.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(40,61,70))

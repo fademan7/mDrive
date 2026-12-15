@@ -42,7 +42,7 @@ internal sealed class PairingWindow : IDisposable
                 var title = new Label { Text = outputName == "vigem-xbox360" ? "Xbox controller" : outputName, Bounds = new Rectangle(20, 12, 600, 38), Font = new Font("Segoe UI", 18, FontStyle.Bold) };
                 var qr = new PictureBox { Image = bitmap, SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(20, 62, 205, 205), BackColor = Color.White };
                 var instructions = new Label { Text = $"Pair your phone\n\nOpen mDrive → Scan QR on the same Wi-Fi.\nHold the phone level to start.\n\n{address}" +
-                    (outputName.Contains("vJoy") ? "\n\nF1 bindings    X  steering   ·   Y  throttle   ·   Z  brake" : ""), Bounds = new Rectangle(245, 62, 375, 205) };
+                    (outputName.Contains("vJoy") ? "\n\nX steering   ·   Y throttle   ·   Z brake\nF1 rumble   ·   UDP 2025   ·   127.0.0.1:20777" : ""), Bounds = new Rectangle(245, 62, 375, 205) };
                 var state = new Label { Bounds = new Rectangle(20, 287, 590, 185), Padding = new Padding(12), BackColor = Color.FromArgb(33,46,54), Font=new Font("Segoe UI",10), ForeColor = Color.PaleTurquoise };
                 drive.Controls.AddRange([title, qr, instructions, state]);
                 var engineerToggle = new CheckBox { Text = "Wendy · F1 2025 / 2026", Checked = wendy?.Enabled == true, Bounds = new Rectangle(25, 300, 400, 28), AutoSize = false };

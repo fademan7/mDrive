@@ -1,10 +1,10 @@
 #ifndef BundleRoot
-  #define BundleRoot "..\release\distribution-0519"
+  #define BundleRoot "..\release\distribution-0521"
 #endif
 #ifndef DriverRoot
   #define DriverRoot "..\release\prerequisites"
 #endif
-#define Version "0.5.19"
+#define Version "0.5.21"
 [Setup]
 SetupIconFile=..\assets\mdrive.ico
 AppId={{AB9A8312-51C4-4D11-893B-02DD62665F1A}

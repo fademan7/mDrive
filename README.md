@@ -4,9 +4,9 @@ Turn your Android phone into a wireless controller for Windows racing games. Rot
 
 **Wendy F1 Engineer** adds English voice questions, telemetry-based race updates, and driving guidance for **F1 25 / 2026 Season Pack**. Wendy is optional: the controller works without it.
 
-**Current version: Android 0.5.20 / Windows 0.5.19 Preview** · Windows x64 + Android 13 or later · Wi-Fi only · **GPL-3.0-only**
+**Current version: Android 0.5.21 / Windows 0.5.21** · Windows x64 + Android 13 or later · Wi-Fi only · **GPL-3.0-only**
 
-[Download](https://github.com/fademan7/mDrive/releases/tag/v0.5.20) · [한국어 안내](README.ko.md) · [Release notes](https://github.com/fademan7/mDrive/releases/tag/v0.5.20) · [License](LICENSE)
+[Download](https://github.com/fademan7/mDrive/releases/tag/v0.5.21) · [한국어 안내](README.ko.md) · [Release notes](https://github.com/fademan7/mDrive/releases/tag/v0.5.21) · [License](LICENSE)
 
 ## Features
 
@@ -14,7 +14,7 @@ Turn your Android phone into a wireless controller for Windows racing games. Rot
 
 At receiver startup, choose **Xbox controller** for gamepad controls and rumble, or **Wheel** for independent vJoy axes. Install the [signed Windows 10/11 vJoy driver](https://github.com/BrunnerInnovation/vJoy/releases/tag/v2.2.2.0) in its default location for Wheel mode. Open **Configure vJoy**, select device 1, enable X/Y/Z/Rx/Ry and at least 16 buttons, then apply. On a PC that already uses vJoy, check the device configuration before changing it.
 
-Scan the QR using **Menu → Scan QR** (0.5.18 uses **mDrive → QR connection**). In the game's custom controls, bind X to steering, Y to throttle, Z to brake and Rx/Ry to look. Pause and reopen the receiver to choose a different output, then scan the new QR. Wheel mode accepts the existing Android 0.5.18 app. This preview has been checked against a real Windows vJoy device, including simultaneous pedals and release on packet timeout. F1 wheel classification and high-speed handling still need in-game comparison. Vibration is available in Xbox mode.
+Scan the QR using **Menu → Scan QR** (0.5.18 uses **mDrive → QR connection**). In the game's custom controls, bind X to steering, Y to throttle, Z to brake and Rx/Ry to look. Pause and reopen the receiver to choose a different output, then scan the new QR. Wheel mode accepts the existing Android 0.5.18 app. Wheel mode has been checked against a real Windows vJoy device, including simultaneous pedals and release on packet timeout. F1 wheel classification and high-speed handling still need in-game comparison.
 
 ### Controller and race engineer
 
@@ -31,19 +31,19 @@ Xbox mode presents a virtual Xbox 360 gamepad. Wheel mode exposes independent vJ
 
 ## Download and install
 
-Install Android 0.5.20 and Windows 0.5.19. If you already use the 0.5.19 receiver, update just the phone.
+Install **both 0.5.21 packages** for the vibration slider and F1 Wheel feedback. Update the regular Android app in place. The separate mDrive Preview app has its own settings.
 
 | Download | Contents |
 |---|---|
-| [Windows x64 installer](https://github.com/fademan7/mDrive/releases/download/v0.5.20/mDrive-0.5.19-Setup-x64.exe) | Receiver, offline English Vosk model, and official ViGEmBus prerequisite installer |
-| [Android 0.5.20 APK](https://github.com/fademan7/mDrive/releases/download/v0.5.20/mDrive-0.5.20.apk) | Non-debuggable mDrive app, signed with the permanent release key |
-| [SHA-256 checksums](https://github.com/fademan7/mDrive/releases/download/v0.5.20/SHA256SUMS.txt) | Integrity checks for both downloads |
+| [Windows x64 installer](https://github.com/fademan7/mDrive/releases/download/v0.5.21/mDrive-0.5.21-Setup-x64.exe) | Receiver, offline English Vosk model, and official ViGEmBus prerequisite installer |
+| [Android 0.5.21 APK](https://github.com/fademan7/mDrive/releases/download/v0.5.21/mDrive-0.5.21.apk) | Non-debuggable mDrive app, signed with the permanent release key |
+| [SHA-256 checksums](https://github.com/fademan7/mDrive/releases/download/v0.5.21/SHA256SUMS.txt) | Integrity checks for both downloads |
 
 1. Exit the game and close any running mDrive receiver before installing the Windows package. Administrator approval may be required. Follow any driver restart request.
 2. Install the APK on your phone. An update must use the same signing key or a valid signing-key rotation proof; if Android reports a signature mismatch, do not erase the app's data just to retry.
 3. Launch **mDrive** on the PC and phone, then follow the pairing instructions below.
 
-The Android APK uses a **permanent release signing key**, not a debug key. The Windows installer is still **not Authenticode-signed**. This remains a preview; signing does not guarantee stability or eliminate platform security checks. Do not bypass OS security warnings or disable security/anti-cheat protections.
+The Android APK uses a **permanent release signing key**, not a debug key. The Windows installer is still **not Authenticode-signed**. Signing does not guarantee stability or eliminate platform security checks. Do not bypass OS security warnings or disable security/anti-cheat protections.
 
 Official APKs include Android's proof of signing-key rotation from the previously published debug certificate. Do not uninstall the old app to update: installation should preserve its data on supported Android versions. Independently debug-signed builds do not share this identity. See [signing, migration, and key custody](docs/ANDROID_SIGNING.md) for the public certificate fingerprint and verification limits.
 
@@ -77,6 +77,8 @@ USB is not a game-control transport. USB debugging is only useful for developer 
 
 ## Controls and calibration
 
+For vJoy, see the [mDrive Wheel button map for F1 25](profiles/F1_25/README.md).
+
 | Phone control | Xbox output |
 |---|---|
 | Phone rotation | Left Stick X — steering |
@@ -97,7 +99,13 @@ Check axis direction, full range, and simultaneous pedal input in the game. Enab
 
 ### Vibration
 
-Enable controller vibration in the game. mDrive forwards **standard Xbox motor rumble** through the receiver to the phone; Wendy can remain off, and no F1 telemetry is required.
+**Android 0.5.21** — Adjust **Menu → Vibration** for both driving modes. The default is 80%. Set it to 0% to mute or 100% for the strongest setting. Release the slider to save the setting and feel a short sample when no driving effect is playing. A previously muted installation stays muted.
+
+**Wheel · Windows receiver 0.5.21** — Enable [F1 UDP telemetry](#configure-f1-telemetry) in format 2025. The receiver listens on loopback even when Wendy is off. Check **Drive → F1 rumble** for live telemetry and the number of packets sent. If the port is unavailable, close the other UDP listener. The receiver retries automatically.
+
+The phone gives light feedback for launch revs, medium pulses for gear changes, kerbs or grass, and strong feedback on loose surfaces or pronounced wheel slip under braking or acceleration. Slip cues require Motion Ex. These cues are derived from F1 data. They do not reproduce steering torque or provide Wheel vibration in other games.
+
+**Xbox** — Enable controller vibration in the game. mDrive forwards **standard Xbox motor rumble** through the receiver to the phone. Wendy can remain off, and no F1 telemetry is required.
 
 The receiver's **Rumble: Xbox events → phone packets** counters help distinguish missing game feedback from transport problems. Dedicated wheel force feedback and impulse-trigger effects are not interpreted. Not every game or device produces the same sensation.
 
@@ -123,7 +131,7 @@ Run F1 and the receiver on the same PC. In F1's Telemetry Settings, use:
 | UDP Broadcast Mode | **Off** |
 | UDP IP Address | **127.0.0.1** |
 | UDP Port | **20777** |
-| UDP Send Rate | **30 or 60 Hz** |
+| UDP Send Rate | **20, 30 or 60 Hz** |
 | UDP Format | **2025** |
 
 Use the **2025** format for the 2026 Season Pack as well; there is no separate 2026-format parser. Enable **Wendy · F1 2025 / 2026** in the receiver and enter a session. Check for **Telemetry: Connected**. Wendy is off by default when the receiver starts; controller operation does not depend on it.
@@ -186,7 +194,7 @@ For source-build experiments, `tools/prepare-wendy-model.ps1` can download a has
 | Telemetry: Waiting | Active F1 session, format 2025, loopback address and port 20777, another program holding the port |
 | Wendy cannot hear or speak | Wendy enabled, Audio check, selected audio route, default headset, Vosk model, English TTS, volume and permissions |
 | Android AUTO repeatedly errors | System English recognition availability, microphone permission, provider connectivity if needed, then Retry voice |
-| No vibration | Game's Xbox vibration setting, receiver rumble counters, active phone connection, device vibration support |
+| No vibration | Check Drive rumble counters and active phone connection. For Wheel, check receiver version and F1 UDP settings. For Xbox, enable controller vibration in the game. |
 | Update APK will not install | Android version and signing-key compatibility; avoid deleting settings before identifying the cause |
 
 Keep pairing secrets out of screenshots and shared logs. See [controller diagnostics and recovery](docs/CONTROLLER_DROPOUT.md) for incident recording and troubleshooting.
@@ -206,13 +214,13 @@ From the repository root:
 
 ```powershell
 .\tools\build-app-icon.ps1
-.\tools\publish-receiver.ps1 -OutputDirectory release/distribution-0519
-.\tools\prepare-speech-assets.ps1 -OutputDirectory release/distribution-0519
-.\tools\prepare-distribution-notices.ps1 -OutputDirectory release/distribution-0519
+.\tools\publish-receiver.ps1 -OutputDirectory release/distribution-0521
+.\tools\prepare-speech-assets.ps1 -OutputDirectory release/distribution-0521
+.\tools\prepare-distribution-notices.ps1 -OutputDirectory release/distribution-0521
 .\tools\build-installer.ps1 -Compiler 'C:\path\to\Inno Setup 6\ISCC.exe'
 ```
 
-The receiver is self-contained; end users do not need the .NET SDK. The installer output is `release/installer/mDrive-0.5.19-Setup-x64.exe`. Packaging was tested with Inno Setup 6.7.3. Check the compiler's license for your distribution/use. The preparation scripts verify downloaded model/driver hashes and the official driver's signature without installing the driver.
+The receiver is self-contained. End users do not need the .NET SDK. The installer output is `release/installer/mDrive-0.5.21-Setup-x64.exe`. Packaging was tested with Inno Setup 6.7.3. Check the compiler's license for your distribution/use. The preparation scripts verify downloaded model/driver hashes and the official driver's signature without installing the driver.
 
 For just the receiver, run `tools/publish-receiver.ps1`; its default output is `release/receiver/PhoneWheel.Receiver.exe`. That EXE alone does not include the speech-model folder or install ViGEmBus.
 

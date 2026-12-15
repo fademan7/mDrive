@@ -31,7 +31,7 @@ internal static class OutputPicker
             return button;
         }
         dialog.AcceptButton = Choice("Xbox controller\nGamepad controls and vibration", 64, "vigem");
-        Choice("Wheel · Experimental\nIndependent steering and pedal axes via vJoy", 140, "wheel");
+        Choice("Wheel · Experimental\nvJoy axes and F1 telemetry vibration", 140, "wheel");
         var setup = new LinkLabel { Text = "Get the signed vJoy driver", Bounds = new(23, 226, 370, 30), LinkColor = Color.Turquoise };
         setup.LinkClicked += (_, _) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
             "https://github.com/BrunnerInnovation/vJoy/releases/tag/v2.2.2.0") { UseShellExecute = true });

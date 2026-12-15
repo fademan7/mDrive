@@ -8,9 +8,29 @@ class HapticScheduler(context: Context) {
     private val handler = Handler(Looper.getMainLooper())
     private val priority = mapOf(1 to 100, 2 to 90, 3 to 80, 4 to 60, 5 to 30, 6 to 10, 7 to 0)
     private val enabled = setOf(1, 2, 8)
-    // Relay effects supplied by the game, not guessed lock/spin telemetry.
-    var gameRumbleEnabled = context.getSharedPreferences("phonewheel_settings", Context.MODE_PRIVATE).getBoolean("gameRumble", true)
-        set(value) { field = value; if (!value) cancel() }
+    private val prefs = context.getSharedPreferences("phonewheel_settings", Context.MODE_PRIVATE)
+    private val strengthKey = "vibrationStrength"
+    var strength = RumbleStrength.initial(
+        if (prefs.contains(strengthKey)) prefs.getInt(strengthKey, RumbleStrength.DEFAULT) else null,
+        prefs.getBoolean("gameRumble", true))
+        private set
+    val gameRumbleEnabled get() = strength > 0
+
+    fun setVibrationStrength(value: Int) {
+        val next = value.coerceIn(0, 100)
+        if (strength == next) return
+        strength = next
+        // Stop an old pattern immediately. Only fresh packets may restart it.
+        cancel()
+    }
+
+    fun saveStrength(preview: Boolean) {
+        prefs.edit().putInt(strengthKey, strength).putBoolean("gameRumble", gameRumbleEnabled).apply()
+        if (preview && event == 0) {
+            val pulse = RumbleStrength.pulse(2, strength) ?: return
+            vibrator.vibrate(VibrationEffect.createOneShot(pulse.onMs, pulse.amplitude))
+        }
+    }
     private var event = 0
     private var generation = 0
     private var currentLevel = 0
@@ -19,7 +39,7 @@ class HapticScheduler(context: Context) {
 
     fun offer(frame: HapticFrame) {
         if (frame.event == 0) { cancel(); return }
-        if (frame.event == 8 && !gameRumbleEnabled) return
+        if (!gameRumbleEnabled) return
         if (frame.event !in enabled || (event != 0 && (priority[frame.event] ?: 0) < (priority[event] ?: 0))) return
         if (frame.event == 8) { gameFramesPlayed++; observedGameLevels = observedGameLevels or (1 shl frame.level) }
         val same = frame.event == event
@@ -29,17 +49,15 @@ class HapticScheduler(context: Context) {
     }
 
     private fun play(type: Int, level: Int) {
-        val amplitude = intArrayOf(64, 120, 255)[level - 1]
+        val pulse = RumbleStrength.pulse(level, strength) ?: return
         val effect = if (type == 8) {
             // Duty cycle remains distinguishable on devices that quantize or
             // ignore amplitude. Renewals extend the lease without restarting.
-            val onMs = when (level) { 1 -> 18L; 2 -> 33L; else -> 74L }
-            val gameAmplitude = when (level) { 1 -> 76; 2 -> 142; else -> 255 }
-            VibrationEffect.createWaveform(longArrayOf(0, onMs, 80L - onMs),
-                intArrayOf(0, gameAmplitude, 0), 0)
+            VibrationEffect.createWaveform(longArrayOf(0, pulse.onMs, pulse.periodMs - pulse.onMs),
+                intArrayOf(0, pulse.amplitude, 0), 0)
         } else if (type == 1)
-            VibrationEffect.createWaveform(longArrayOf(0, 20, 60, 20), intArrayOf(0, amplitude, 0, amplitude), -1)
-        else VibrationEffect.createOneShot(60, amplitude)
+            VibrationEffect.createWaveform(longArrayOf(0, 20, 60, 20), intArrayOf(0, pulse.amplitude, 0, pulse.amplitude), -1)
+        else VibrationEffect.createOneShot(60, pulse.amplitude)
         vibrator.vibrate(effect)
     }
     fun cancel() { generation++; event = 0; currentLevel = 0; vibrator.cancel() }

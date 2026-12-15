@@ -18,8 +18,8 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          gh api "repos/$GITHUB_REPOSITORY/git/blobs/091391711b16335097550cae6a2c6813649703b5" --jq .content | base64 -d > app-release-unsigned.apk
-          sha256sum -c "$GITHUB_WORKSPACE/android/signing/unsigned-0.5.20.sha256"
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/003a39ca079875a4a820b5c501b036f12025669e" --jq .content | base64 -d > app-release-unsigned.apk
+          sha256sum -c "$GITHUB_WORKSPACE/android/signing/unsigned-0.5.21.sha256"
       - run: test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
       - name: Sign with permanent certificate and verify lineage
         env:
@@ -33,7 +33,7 @@ jobs:
           trap 'rm -f "$RUNNER_TEMP/release.p12"' EXIT
           printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.p12"
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          apk="$RUNNER_TEMP/mDrive-0.5.20.apk"
+          apk="$RUNNER_TEMP/mDrive-0.5.21.apk"
           "$signer" sign --ks "$RUNNER_TEMP/release.p12" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --lineage android/signing/debug-to-release.lineage --rotation-min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true --v4-signing-enabled false --out "$apk" "$RUNNER_TEMP/app-release-unsigned.apk"
           "$signer" verify --verbose --print-certs --min-sdk-version 33 "$apk" > "$RUNNER_TEMP/verified.txt"
           pin=$(tr -d '\r\n' < android/signing/release-certificate.sha256)
@@ -41,7 +41,7 @@ jobs:
       - name: Return verified APK for release
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mDrive-0.5.20-signed
-          path: ${{ runner.temp }}/mDrive-0.5.20.apk
+          name: mDrive-0.5.21-signed
+          path: ${{ runner.temp }}/mDrive-0.5.21.apk
           if-no-files-found: error
           retention-days: 3

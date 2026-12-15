@@ -87,9 +87,11 @@ Console.WriteLine( "If the app was closed, restart receiver and scan its new QR 
 if (bindAddress.Equals(IPAddress.Loopback)) Console.WriteLine("No LAN address. Connect Wi-Fi and restart receiver.");
 using var stop = new CancellationTokenSource();
 using var pcVoice=new WindowsWendyVoice();
+var telemetryPort = int.TryParse(GetOption(args, "--telemetry-port"), out var tp) && tp is > 0 and <= 65535 ? tp : 20777;
+using var wheelFeed = output is VJoyWheel ? new F1WheelFeed(telemetryPort) : null;
 using var wendy = new WendyService(bindAddress, key,
     int.TryParse(GetOption(args, "--engineer-port"), out var ep) ? ep : 26762,
-    int.TryParse(GetOption(args, "--telemetry-port"), out var tp) ? tp : 20777,pcVoice);
+    telemetryPort, pcVoice, wheelFeed);
 var audio=WendyAudioPreferences.Load();wendy.ConfigureAudio(audio.Input,audio.Output,audio.Volume,audio.Voice);
 if (args.Contains("--engineer")) wendy.SetEnabled(true);
 using var pairingWindow = interactive || args.Contains("--qr")
@@ -179,7 +181,8 @@ var status = CriticalLoop.Start("mDrive ACK and haptics", 20, stop.Token, () =>
         catch (SocketException) when (!stop.IsCancellationRequested) { return; }
         if (NowMs() - lastHapticMs < 20) return;
         lastHapticMs = NowMs();
-        var level = output is ViGEmGamepadOutput pad ? pad.ReadRumbleLevel(gate.Armed) : (byte)0;
+        var level = output is ViGEmGamepadOutput pad ? pad.ReadRumbleLevel(gate.Armed)
+            : wheelFeed?.Read(gate.Armed && !outputUnavailable) ?? (byte)0;
         if (level != 0 || rumbleActive)
         {
             seq = unchecked(++outboundSequence);
@@ -210,6 +213,7 @@ var display = Task.Run(async () =>
         var line = $"{state}\nPhone input: {received}\nGame output: {Values(worker.Faulted ? Controls.Neutral : diagnostic.Output)}";
         line += $"\nStops {diagnostic.ReleaseCount} / {diagnostic.LastRelease} · Pad errors {worker.FailureCount} · ACK rejects {diagnostic.RejectedChallenges}";
         if (output is ViGEmGamepadOutput rumblePad) line += $"\nRumble: Xbox events {rumblePad.FeedbackCount} → phone packets {Interlocked.Read(ref hapticPackets)} · level {transmittedRumble}";
+        if (wheelFeed != null) line += $"\nF1 rumble · {wheelFeed.Status} → phone packets {Interlocked.Read(ref hapticPackets)} · level {transmittedRumble}";
         line += $"\nRX max {gate.MaxReceiveGapMs:F0} ms · Write max {worker.MaxWriteMs:F1} ms · Trace {(flight.LastFile == null ? "armed" : "saved")} / dropped {flight.Dropped} / save errors {flight.SaveFailures}";
         if (phone is null) line += $"\nPackets received {Interlocked.Read(ref receivedPackets)} · Authentication rejected {Interlocked.Read(ref rejectedPackets)} (check new QR / connection mode)";
         pairingWindow?.Update(line);

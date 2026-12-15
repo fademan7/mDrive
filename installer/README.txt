@@ -1,4 +1,4 @@
-mDrive 0.5.19 - Preview for Windows x64
+mDrive 0.5.21 - Windows x64
 Created by fademan7 / neojshin
 https://fademan7.github.io/
 neojshin@gmail.com
@@ -18,7 +18,9 @@ signed x64 vJoy 2.2.2 driver (BrunnerInnovation/vJoy, default installation).
 Configure Device 1 with X, Y, Z, Rx, Ry and at least 16 buttons. Bind X to
 steering, Y to throttle and Z to brake in the game. Rx/Ry are camera axes.
 D-pad directions are buttons 1-4; LB/RB are 9/10 and ABXY are 13-16.
-Wheel mode currently sends input only. Xbox mode supports rumble.
+Wheel vibration uses F1 UDP telemetry even with Wendy off. Enable UDP in
+F1, broadcast off, format 2025, 127.0.0.1 port 20777, 30 or 60 Hz.
+Check F1 rumble on the Drive tab. Xbox mode relays gamepad rumble.
 To switch, pause the game, close the receiver, reopen and scan the new QR.
 
 ViGEmBus is end-of-life. No future Windows or anti-cheat compatibility is
@@ -49,10 +51,9 @@ by PC recognition. Android recognition may use its provider's cloud service.
 Actual accents, headset noise, F1 load and long-run reliability need testing;
 synthetic phrase tests are not an accuracy guarantee.
 
-This preview installer is not Authenticode-signed. The included official
+This installer is not Authenticode-signed. The included official
 driver installer is signed and SHA-256 checked during packaging and setup.
-An application signing certificate and clean-machine testing are still needed
-before a general public release. Do not bypass OS security warnings.
+Clean-machine installation has not been verified. Do not bypass OS security warnings.
 
 Third-party notices are installed in the notices directory. No ownership of
 third-party software or models is claimed by mDrive.

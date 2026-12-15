@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F1 25 mapping reference for mDrive and vJoy device 1 (1234:BEAD).
+     DirectInput button indices start at zero. No game database registration.
+     This file is not an exported Steam Workshop item. -->
+<Device name="mdrive_wheel" typeid="BEAD1234" display="mDrive Wheel" type="wheel">
+  <ActionMaps>
+    <ActionMap actionMapName="mdrive_wheel" deviceName="BEAD1234" deviceDisplayKey="mDrive Wheel" priority="5">
+      <Action actionName="Accelerate">
+        <Axis axisName="di_y_axis" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Trigger Right">
+        <Axis axisName="di_y_axis" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Brake">
+        <Axis axisName="di_z_axis" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Trigger Left">
+        <Axis axisName="di_z_axis" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Steer Left">
+        <Axis axisName="di_x_axis" type="biDirectionalLower" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Steer Right">
+        <Axis axisName="di_x_axis" type="biDirectionalUpper" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Look Left">
+        <Axis axisName="di_x_axis_rotation" type="biDirectionalLower" deadZone="0.2" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Right Stick Left">
+        <Axis axisName="di_x_axis_rotation" type="biDirectionalLower" deadZone="0.2" saturation="1.0" />
+      </Action>
+      <Action actionName="Look Right">
+        <Axis axisName="di_x_axis_rotation" type="biDirectionalUpper" deadZone="0.2" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Right Stick Right">
+        <Axis axisName="di_x_axis_rotation" type="biDirectionalUpper" deadZone="0.2" saturation="1.0" />
+      </Action>
+      <Action actionName="NextVehicleCamera">
+        <Axis axisName="di_y_axis_rotation" type="biDirectionalLower" deadZone="0.2" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Right Stick Up">
+        <Axis axisName="di_y_axis_rotation" type="biDirectionalLower" deadZone="0.2" saturation="1.0" />
+      </Action>
+      <Action actionName="Look Back">
+        <Axis axisName="di_y_axis_rotation" type="biDirectionalUpper" deadZone="0.2" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Right Stick Down">
+        <Axis axisName="di_y_axis_rotation" type="biDirectionalUpper" deadZone="0.2" saturation="1.0" />
+      </Action>
+      <Action actionName="MFD Menu Up">
+        <Axis axisName="di_button_0" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Up">
+        <Axis axisName="di_button_0" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu DPad Up">
+        <Axis axisName="di_button_0" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="MFD Menu Down">
+        <Axis axisName="di_button_1" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Down">
+        <Axis axisName="di_button_1" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu DPad Down">
+        <Axis axisName="di_button_1" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="MFD Menu Left">
+        <Axis axisName="di_button_2" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Left">
+        <Axis axisName="di_button_2" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu DPad Left">
+        <Axis axisName="di_button_2" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="MFD Menu Right">
+        <Axis axisName="di_button_3" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Right">
+        <Axis axisName="di_button_3" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu DPad Right">
+        <Axis axisName="di_button_3" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Pause">
+        <Axis axisName="di_button_4" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Start">
+        <Axis axisName="di_button_4" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Replay">
+        <Axis axisName="di_button_5" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Special">
+        <Axis axisName="di_button_5" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Talk">
+        <Axis axisName="di_button_8" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Shoulder Left">
+        <Axis axisName="di_button_8" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Overtake">
+        <Axis axisName="di_button_9" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="PitStop">
+        <Axis axisName="di_button_9" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Shoulder Right">
+        <Axis axisName="di_button_9" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Gear Up">
+        <Axis axisName="di_button_12" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Clutch">
+        <Axis axisName="di_button_12" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Accept">
+        <Axis axisName="di_button_12" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="MFD Button">
+        <Axis axisName="di_button_13" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Back">
+        <Axis axisName="di_button_13" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Gear Down">
+        <Axis axisName="di_button_14" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Extra1">
+        <Axis axisName="di_button_14" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="DRS">
+        <Axis axisName="di_button_15" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Pit Limiter">
+        <Axis axisName="di_button_15" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+      <Action actionName="Menu Extra2">
+        <Axis axisName="di_button_15" type="uniDirectionalPositive" deadZone="0.0" saturation="1.0" />
+      </Action>
+    </ActionMap>
+  </ActionMaps>
+</Device>

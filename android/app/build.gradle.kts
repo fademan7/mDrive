@@ -19,8 +19,8 @@ android {
         applicationId = "dev.phonewheel"
         minSdk = 33
         targetSdk = 37
-        versionCode = 31
-        versionName = "0.5.20"
+        versionCode = 32
+        versionName = "0.5.21"
         manifestPlaceholders["appLabel"] = "mDrive"
         testInstrumentationRunner = "dev.phonewheel.ControllerIsolationInstrumentation"
     }

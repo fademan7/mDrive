@@ -21,6 +21,8 @@ static int Main(string[] args)
         ("received preview versus safe output", DiagnosticPreview),
         ("haptic no queue and refresh", HapticTransitions),
         ("XInput latched rumble, bounded short peaks and disarm", RumbleTransitions),
+        ("F1 wheel cues, stale input, session and disarm", WheelRumbleTests.Cues),
+        ("F1 wheel UDP while Wendy is off, on and off again", WheelRumbleTests.SharedFeed),
         ("F1 2025 synthetic layout", F1Layout),
         ("Wendy telemetry/query/alerts/freshness", WendyTests.Race),
         ("Wendy proactive event thresholds and cooldowns", WendyTests.Alerts),
